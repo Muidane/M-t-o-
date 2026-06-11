@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz – Langue Nêlêmwa</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a1628;
+    --deep: #0d2244;
+    --swell: #1a3a6e;
+    --foam: #e8f4f8;
+    --coral: #e05c3a;
+    --gold: #f5c842;
+    --mint: #3ecfb2;
+    --rain: #5bc4ef;
+    --sun: #f7c948;
+    --wind: #3ecfb2;
+    --text: #d6eaf5;
+    --muted: #7aa8c4;
+    --card: #112035;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 52px;
+    background-image: radial-gradient(ellipse 80% 40% at 50% -10%, rgba(26,58,110,0.6) 0%, transparent 70%);
+  }
+
+  /* ── DECK SELECTOR ── */
+  #deckSelector {
+    width: 100%;
+    max-width: 600px;
+    text-align: center;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--mint);
+    margin-bottom: 10px;
+  }
+
+  #deckSelector h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(26px, 7vw, 44px);
+    font-weight: 800;
+    color: var(--foam);
+    margin-bottom: 8px;
+    line-height: 1.05;
+  }
+
+  #deckSelector h1 span { color: var(--gold); }
+
+  #deckSelector p {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 36px;
+    line-height: 1.5;
+  }
+
+  .deck-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  .deck-card {
+    background: var(--card);
+    border: 1.5px solid rgba(255,255,255,0.08);
+    border-radius: 18px;
+    padding: 24px 18px 22px;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.15s, border-color 0.15s, background 0.15s;
+  }
+
+  .deck-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.18); background: #162a45; }
+
+  .deck-icon { font-size: 30px; margin-bottom: 12px; display: block; }
+
+  .deck-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--foam);
+    margin-bottom: 5px;
+    line-height: 1.2;
+  }
+
+  .deck-desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+  .deck-count {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .deck-card.ocean .deck-count { background: rgba(62,207,178,0.15); color: var(--mint); }
+  .deck-card.sky   .deck-count { background: rgba(91,196,239,0.15); color: var(--rain); }
+  .deck-card.all   .deck-count { background: rgba(245,200,66,0.15); color: var(--gold); }
+
+  .deck-card.ocean { border-color: rgba(62,207,178,0.15); }
+  .deck-card.sky   { border-color: rgba(91,196,239,0.15); }
+  .deck-card.all   { border-color: rgba(245,200,66,0.15); grid-column: 1/-1; flex-direction: row; display: flex; align-items: center; gap: 18px; padding: 20px 22px; }
+  .deck-card.all .deck-icon { margin-bottom: 0; font-size: 26px; flex-shrink: 0; }
+  .deck-card.all .deck-body { flex: 1; }
+  .deck-card.all .deck-count { margin-top: 6px; }
+
+  /* ── SHARED APP SHELL ── */
+  #appShell { display: none; width: 100%; max-width: 620px; }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 99px;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-bottom: 22px;
+    transition: background 0.15s;
+  }
+
+  .back-btn:hover { background: rgba(255,255,255,0.1); color: var(--foam); }
+
+  header {
+    text-align: center;
+    margin-bottom: 22px;
+  }
+
+  header .eyebrow { color: var(--mint); }
+
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(24px, 5.5vw, 38px);
+    font-weight: 800;
+    color: var(--foam);
+    line-height: 1.05;
+    margin-bottom: 5px;
+  }
+
+  header h1 .accent-gold { color: var(--gold); }
+  header h1 .accent-rain { color: var(--rain); }
+
+  header p { font-size: 13px; color: var(--muted); }
+
+  /* Category pills (MAADAAN only) */
+  .cat-pills {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+
+  .pill {
+    padding: 5px 13px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: all 0.14s;
+    user-select: none;
+  }
+
+  .pill.days  { background: rgba(247,201,72,0.1);  color: var(--sun);  border-color: rgba(247,201,72,0.2); }
+  .pill.times { background: rgba(91,196,239,0.1);  color: var(--rain); border-color: rgba(91,196,239,0.2); }
+  .pill.meteo { background: rgba(62,207,178,0.1);  color: var(--wind); border-color: rgba(62,207,178,0.2); }
+  .pill.pallall   { background: rgba(255,255,255,0.06); color: var(--foam); border-color: rgba(255,255,255,0.12); }
+
+  .pill.active.days  { background: rgba(247,201,72,0.22);  border-color: var(--sun); }
+  .pill.active.times { background: rgba(91,196,239,0.22);  border-color: var(--rain); }
+  .pill.active.meteo { background: rgba(62,207,178,0.22);  border-color: var(--wind); }
+  .pill.active.pallall   { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.35); }
+
+  /* Mode bar */
+  .mode-bar {
+    display: flex;
+    gap: 7px;
+    margin-bottom: 24px;
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 14px;
+    padding: 5px;
+  }
+
+  .mode-btn {
+    flex: 1;
+    padding: 9px 8px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.16s;
+  }
+
+  .mode-btn:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+  .mode-btn.active { background: var(--swell); color: var(--foam); font-weight: 600; }
+
+  /* Progress & score */
+  .progress-bar-wrap { height: 4px; background: rgba(255,255,255,0.07); border-radius: 99px; margin-bottom: 18px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+  .fill-ocean { background: linear-gradient(90deg, var(--mint), var(--gold)); }
+  .fill-sky   { background: linear-gradient(90deg, var(--rain), var(--sun)); }
+  .fill-all   { background: linear-gradient(90deg, var(--mint), var(--rain), var(--gold)); }
+
+  .score-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; font-size: 13px; color: var(--muted); }
+  .score-badge { display: flex; gap: 14px; }
+  .score-badge span { font-weight: 600; }
+  .score-badge .ok { color: var(--mint); }
+  .score-badge .ko { color: var(--coral); }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 20px;
+    padding: 30px 28px 24px;
+    margin-bottom: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .card.answered::before { opacity: 1; }
+  .accent-ocean .card::before { background: linear-gradient(90deg, var(--mint), var(--gold)); }
+  .accent-sky   .card::before { background: linear-gradient(90deg, var(--rain), var(--sun)); }
+  .accent-all   .card::before { background: linear-gradient(90deg, var(--mint), var(--rain), var(--gold)); }
+
+  .cat-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .cat-tag.ocean { background: rgba(62,207,178,0.12); color: var(--mint); }
+  .cat-tag.days  { background: rgba(247,201,72,0.12); color: var(--sun); }
+  .cat-tag.times { background: rgba(91,196,239,0.12); color: var(--rain); }
+  .cat-tag.meteo { background: rgba(62,207,178,0.12); color: var(--wind); }
+
+  .question-label { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+
+  .question-text {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(20px, 5vw, 30px);
+    font-weight: 700;
+    color: var(--foam);
+    margin-bottom: 24px;
+    line-height: 1.2;
+  }
+
+  /* Choices */
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
+  .choice-btn {
+    padding: 12px 14px;
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(255,255,255,0.09);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    line-height: 1.35;
+    transition: all 0.13s;
+  }
+
+  .choice-btn:hover:not(:disabled) { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.18); }
+  .choice-btn.correct { background: rgba(62,207,178,0.14); border-color: var(--mint); color: var(--mint); font-weight: 600; }
+  .choice-btn.wrong   { background: rgba(224,92,58,0.14);  border-color: var(--coral); color: var(--coral); }
+  .choice-btn:disabled { cursor: default; }
+
+  /* Input */
+  .input-row { display: flex; gap: 9px; align-items: stretch; }
+
+  .answer-input {
+    flex: 1;
+    padding: 12px 15px;
+    background: rgba(255,255,255,0.05);
+    border: 1.5px solid rgba(255,255,255,0.11);
+    border-radius: 12px;
+    color: var(--foam);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.14s;
+  }
+
+  .answer-input:focus   { border-color: var(--mint); }
+  .answer-input.correct { border-color: var(--mint);  background: rgba(62,207,178,0.08); }
+  .answer-input.wrong   { border-color: var(--coral); background: rgba(224,92,58,0.08); }
+
+  .submit-btn {
+    padding: 12px 18px;
+    background: var(--mint);
+    border: none;
+    border-radius: 12px;
+    color: #08131f;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.14s, transform 0.1s;
+  }
+
+  .submit-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+  .submit-btn:disabled { opacity: 0.38; cursor: default; transform: none; }
+
+  /* Feedback */
+  .feedback { margin-top: 14px; padding: 12px 15px; border-radius: 12px; font-size: 14px; font-weight: 500; display: none; align-items: center; gap: 9px; }
+  .feedback.show { display: flex; }
+  .feedback.ok { background: rgba(62,207,178,0.1);  color: var(--mint);  border: 1px solid rgba(62,207,178,0.22); }
+  .feedback.ko { background: rgba(224,92,58,0.1);   color: #f08070;      border: 1px solid rgba(224,92,58,0.22); }
+  .feedback-icon { font-size: 18px; flex-shrink: 0; }
+
+  .next-btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--swell);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 12px;
+    color: var(--foam);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.14s;
+    display: none;
+    margin-top: 16px;
+  }
+
+  .next-btn.show { display: block; }
+  .next-btn:hover { background: #1f4a8a; }
+
+  /* Results */
+  .results-screen { display: none; text-align: center; }
+  .results-screen.show { display: block; }
+
+  .big-score { font-family: 'Syne', sans-serif; font-size: 78px; font-weight: 800; line-height: 1; margin: 12px 0 4px; }
+  .big-score.excellent { color: var(--gold); }
+  .big-score.good      { color: var(--mint); }
+  .big-score.ok-s      { color: var(--rain); }
+  .big-score.poor      { color: var(--coral); }
+
+  .result-label { font-size: 16px; color: var(--muted); margin-bottom: 22px; }
+
+  .missed-list { background: var(--card); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 18px 20px; text-align: left; margin-bottom: 20px; }
+  .missed-list h3 { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; color: var(--coral); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.07em; }
+  .missed-item { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 13px; gap: 10px; }
+  .missed-item:last-child { border-bottom: none; }
+  .missed-term   { color: var(--rain); font-weight: 500; }
+  .missed-answer { color: var(--mint); }
+
+  .restart-btn {
+    display: inline-block;
+    padding: 13px 30px;
+    background: var(--gold);
+    border: none;
+    border-radius: 12px;
+    color: #08131f;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: opacity 0.14s, transform 0.1s;
+    margin-right: 10px;
+  }
+
+  .restart-btn:hover { opacity: 0.88; transform: translateY(-2px); }
+
+  .home-btn {
+    display: inline-block;
+    padding: 13px 22px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.14s;
+  }
+
+  .home-btn:hover { background: rgba(255,255,255,0.12); color: var(--foam); }
+
+  /* Flashcard */
+  .flashcard-area { display: none; }
+
+  .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+  .fc-filter { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .fc-pill {
+    padding: 4px 11px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid rgba(255,255,255,0.1);
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.14s;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .fc-pill.active { background: var(--swell); color: var(--foam); border-color: rgba(255,255,255,0.22); }
+
+  .fc-nav-btns { display: flex; align-items: center; gap: 9px; }
+  .fc-nav-btns button { padding: 7px 16px; background: var(--swell); border: 1px solid rgba(255,255,255,0.09); border-radius: 10px; color: var(--foam); font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.14s; }
+  .fc-nav-btns button:hover { background: #1f4a8a; }
+  .fc-counter { font-size: 13px; color: var(--muted); min-width: 52px; text-align: center; }
+
+  .flashcard { perspective: 1000px; cursor: pointer; user-select: none; margin-bottom: 14px; }
+
+  .flashcard-inner { position: relative; width: 100%; min-height: 200px; transform-style: preserve-3d; transition: transform 0.46s cubic-bezier(.4,0,.2,1); }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+
+  .flashcard-face { position: absolute; width: 100%; min-height: 200px; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--card); border: 1px solid rgba(255,255,255,0.07); border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 34px 26px; text-align: center; gap: 10px; }
+
+  .flashcard-back { transform: rotateY(180deg); background: var(--deep); border-color: rgba(62,207,178,0.15); }
+
+  .fc-hint-text { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .fc-term { font-family: 'Syne', sans-serif; font-size: clamp(22px, 5vw, 32px); font-weight: 800; color: var(--foam); line-height: 1.15; }
+  .fc-translation { font-family: 'Syne', sans-serif; font-size: clamp(18px, 4vw, 26px); font-weight: 700; color: var(--mint); line-height: 1.2; }
+
+  .fc-cat-badge { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 9px; border-radius: 99px; }
+  .fc-cat-badge.ocean { background: rgba(62,207,178,0.12); color: var(--mint); }
+  .fc-cat-badge.days  { background: rgba(247,201,72,0.12); color: var(--sun); }
+  .fc-cat-badge.times { background: rgba(91,196,239,0.12); color: var(--rain); }
+  .fc-cat-badge.meteo { background: rgba(62,207,178,0.12); color: var(--wind); }
+
+  @media (max-width: 480px) {
+    .choices { grid-template-columns: 1fr; }
+    .card { padding: 20px 14px 18px; }
+    .deck-grid { grid-template-columns: 1fr; }
+    .deck-card.all { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ DECK SELECTOR ══════════ -->
+<div id="deckSelector">
+  <div class="eyebrow">Langue Nêlêmwa · Révision</div>
+  <h1>Choisir une <span>fiche</span></h1>
+  <p>Sélectionne le vocabulaire que tu veux réviser aujourd'hui.</p>
+
+  <div class="deck-grid">
+    <div class="deck-card ocean" onclick="loadDeck('ocean')">
+      <span class="deck-icon">🌊</span>
+      <div class="deck-title">WAWAGAT – Mer</div>
+      <div class="deck-desc">Vents, marées, lune, vagues, saisons</div>
+      <span class="deck-count">43 termes</span>
+    </div>
+
+    <div class="deck-card sky" onclick="loadDeck('maadaan')">
+      <span class="deck-icon">🌤</span>
+      <div class="deck-title">MAADAAN – Météo</div>
+      <div class="deck-desc">Jours, moments de la journée, météo</div>
+      <span class="deck-count">25 termes</span>
+    </div>
+
+    <div class="deck-card all" onclick="loadDeck('all')">
+      <span class="deck-icon">📚</span>
+      <div class="deck-body">
+        <div class="deck-title">Tout réviser</div>
+        <div class="deck-desc">Les deux fiches mélangées — 68 termes au total</div>
+        <span class="deck-count">68 termes</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ APP SHELL ══════════ -->
+<div id="appShell">
+  <button class="back-btn" onclick="goHome()">← Choisir une autre fiche</button>
+
+  <header>
+    <div class="eyebrow" id="appEyebrow"></div>
+    <h1 id="appTitle"></h1>
+    <p id="appSubtitle"></p>
+  </header>
+
+  <!-- Cat pills (shown only for maadaan/all) -->
+  <div class="cat-pills" id="catPillsArea" style="display:none">
+    <span class="pill pallall active" onclick="setCategory('all', this)">🌐 Tout</span>
+    <span class="pill days"  onclick="setCategory('days', this)">📅 Jours</span>
+    <span class="pill times" onclick="setCategory('times', this)">🕐 Moments</span>
+    <span class="pill meteo" onclick="setCategory('meteo', this)">🌤 Météo</span>
+  </div>
+
+  <div class="mode-bar">
+    <button class="mode-btn active" onclick="setMode('mcq')">QCM</button>
+    <button class="mode-btn" onclick="setMode('typing')">Saisie</button>
+    <button class="mode-btn" onclick="setMode('flashcard')">Flashcards</button>
+  </div>
+
+  <!-- Quiz area -->
+  <div id="quizArea">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+    </div>
+    <div class="score-row">
+      <span id="questionCounter">Question 1 / 12</span>
+      <div class="score-badge">
+        <span class="ok">✓ <span id="scoreOk">0</span></span>
+        <span class="ko">✗ <span id="scoreKo">0</span></span>
+      </div>
+    </div>
+
+    <div class="card" id="mainCard">
+      <div class="cat-tag" id="catTag" style="display:none"></div>
+      <div class="question-label" id="qLabel">Traduis en français</div>
+      <div class="question-text" id="questionText">—</div>
+      <div class="choices" id="choicesArea"></div>
+      <div class="input-row" id="inputArea" style="display:none">
+        <input class="answer-input" id="answerInput" type="text" placeholder="Ta réponse…" autocomplete="off" autocorrect="off" spellcheck="false"/>
+        <button class="submit-btn" id="submitBtn" onclick="checkTyped()">OK</button>
+      </div>
+      <div class="feedback" id="feedback">
+        <span class="feedback-icon" id="feedbackIcon"></span>
+        <span id="feedbackText"></span>
+      </div>
+    </div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Question suivante →</button>
+  </div>
+
+  <!-- Flashcard area -->
+  <div class="flashcard-area" id="flashcardArea">
+    <div class="fc-controls">
+      <div class="fc-filter" id="fcFilterArea"></div>
+      <div class="fc-nav-btns">
+        <button onclick="fcNav(-1)">←</button>
+        <span class="fc-counter" id="fcCounter">1 / ?</span>
+        <button onclick="fcNav(1)">→</button>
+      </div>
+    </div>
+    <div class="flashcard" id="flashcard" onclick="flipCard()">
+      <div class="flashcard-inner">
+        <div class="flashcard-face">
+          <div class="fc-hint-text">terme — cliquer pour révéler</div>
+          <div class="fc-term" id="fcFront">—</div>
+          <div class="fc-cat-badge" id="fcCatBadge"></div>
+        </div>
+        <div class="flashcard-face flashcard-back">
+          <div class="fc-hint-text">traduction française</div>
+          <div class="fc-translation" id="fcBack">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="results-screen" id="resultsScreen">
+    <div class="eyebrow">Résultats</div>
+    <div class="big-score" id="bigScore">0/12</div>
+    <div class="result-label" id="resultLabel"></div>
+    <div class="missed-list" id="missedList" style="display:none">
+      <h3>À retravailler</h3>
+      <div id="missedItems"></div>
+    </div>
+    <button class="restart-btn" onclick="restart()">Recommencer</button>
+    <button class="home-btn" onclick="goHome()">← Autres fiches</button>
+  </div>
+</div>
+
+<script>
+// ══════════ DATA ══════════
+const DATA = {
+  ocean: [
+    ["uvaup","petit vent","ocean"],
+    ["hâk kuru","vent fort","ocean"],
+    ["piguk","étoile","ocean"],
+    ["mwaluk","lune","ocean"],
+    ["thi idaama mwaluk","pleine lune","ocean"],
+    ["pwadan mwaluk","lune noire","ocean"],
+    ["taabwa dame hmwaluk","nouvelle lune","ocean"],
+    ["fo cii-hmwaluk","premier quartier","ocean"],
+    ["pwadu cii-hmwaluk","dernier quartier","ocean"],
+    ["wap","marée haute","ocean"],
+    ["mat du","marée descendante","ocean"],
+    ["hare mat","marée basse","ocean"],
+    ["tho maap","marée montante","ocean"],
+    ["dabi","courant marin","ocean"],
+    ["sho maadan","beau temps","ocean"],
+    ["mwang maadan","mauvais temps","ocean"],
+    ["kuru hang","cyclone","ocean"],
+    ["âdap","calme plat","ocean"],
+    ["biira","vague (de vent)","ocean"],
+    ["wîî nok","vague (de poisson)","ocean"],
+    ["biira xac","houle de fond","ocean"],
+    ["biira kaan","houle du grand récif","ocean"],
+    ["bweravaac","vent d'ouest","ocean"],
+    ["bweo","vent d'est","ocean"],
+    ["boda pwêêmwa","vent du nord","ocean"],
+    ["dalaor","vent du sud","ocean"],
+    ["bweeravac","vent du sud-ouest","ocean"],
+    ["ceebaep","vent du nord-est","ocean"],
+    ["dayaan","vent du nord vers Taanlô","ocean"],
+    ["waavac","vent plus au nord","ocean"],
+    ["davak","vent du sud-ouest","ocean"],
+    ["dayim","vent d'ouest (fort)","ocean"],
+    ["kuru bwaa-t","vent d'est","ocean"],
+    ["hululuu kuru","sifflement du vent","ocean"],
+    ["dic","rafale","ocean"],
+    ["kuru-xââ","tourbillon","ocean"],
+    ["diya kuru","rafales de vent","ocean"],
+    ["muu biira","écume des vagues","ocean"],
+    ["hûlûlû biira","bruit des vagues","ocean"],
+    ["beâât","saison des pluies","ocean"],
+    ["mwexoot","saison de mûrissement","ocean"],
+    ["dayaan mweyiviny","saison de plantation des ignames","ocean"],
+    ["dayaan thu hiip","saison des récoltes","ocean"],
+  ],
+  maadaan: {
+    days: [
+      ["made","lundi","days"],
+      ["tusde","mardi","days"],
+      ["wenesde","mercredi","days"],
+      ["tosde","jeudi","days"],
+      ["farade","vendredi","days"],
+      ["shadede","samedi","days"],
+      ["shade","dimanche","days"],
+    ],
+    times: [
+      ["tan","nuit","times"],
+      ["taan","jour","times"],
+      ["waak","matin","times"],
+      ["wawagat","matin très tôt (lever du jour)","times"],
+      ["nâxââ-t baxuut","midi","times"],
+      ["nâxâât","après-midi","times"],
+      ["thabwan","tombée de la nuit","times"],
+    ],
+    meteo: [
+      ["at","soleil","meteo"],
+      ["kot","pluie","meteo"],
+      ["thexelok","pluie fine","meteo"],
+      ["dan","nuage","meteo"],
+      ["nibura","nuageux","meteo"],
+      ["niwi dan","très nuageux","meteo"],
+      ["du foloop","petits nuages passants","meteo"],
+      ["fwali","éclaircie","meteo"],
+      ["kuru","vent","meteo"],
+      ["sho maadan","beau temps","meteo"],
+      ["mwang maadan","mauvais temps","meteo"],
+    ],
+  }
+};
+
+const CAT_LABELS = {
+  ocean: { text: '🌊 Mer & Météo', cls: 'ocean' },
+  days:  { text: '📅 Jours',       cls: 'days'  },
+  times: { text: '🕐 Moments',     cls: 'times' },
+  meteo: { text: '🌤 Météo',       cls: 'meteo' },
+};
+
+const DECK_META = {
+  ocean:   { eyebrow: 'Fiche 1 · WAWAGAT – Mer', title: 'WAWAGAT – <span class="accent-gold">Mer</span>', subtitle: '43 termes · vents, marées, lune, vagues, saisons', fill: 'fill-ocean' },
+  maadaan: { eyebrow: 'Fiche 2 · MAADAAN – Météo',       title: 'MAADAAN – <span class="accent-rain">Météo</span>', subtitle: '25 termes · jours · moments de la journée · météo', fill: 'fill-sky' },
+  all:     { eyebrow: 'Toutes les fiches',        title: 'Révision <span class="accent-gold">complète</span>', subtitle: '68 termes mélangés', fill: 'fill-all' },
+};
+
+const QUIZ_LEN = 14;
+
+// ══════════ STATE ══════════
+let currentDeck = null;
+let activeCategory = 'all';
+let mode = 'mcq';
+let questions = [], currentQ = 0, scoreOk = 0, scoreKo = 0, missed = [], answered = false;
+let fcPool = [], fcIndex = 0, fcCat = 'all';
+
+// ══════════ HELPERS ══════════
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function normalize(s) {
+  return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['']/g,"'").trim();
+}
+
+function getMaadaanPool(cat) {
+  const d = DATA.maadaan;
+  if (cat === 'all') return [...d.days, ...d.times, ...d.meteo];
+  return d[cat] || [];
+}
+
+function getAllPool() {
+  return [...DATA.ocean, ...getMaadaanPool('all')];
+}
+
+function getActivePool() {
+  if (currentDeck === 'ocean') return DATA.ocean;
+  if (currentDeck === 'maadaan') return getMaadaanPool(activeCategory);
+  if (currentDeck === 'all') {
+    if (activeCategory === 'all') return getAllPool();
+    if (activeCategory === 'days' || activeCategory === 'times') return getMaadaanPool(activeCategory);
+    if (activeCategory === 'meteo') return [...DATA.ocean, ...getMaadaanPool('meteo')];
+  }
+  return [];
+}
+
+// ══════════ DECK LOADING ══════════
+function loadDeck(deck) {
+  currentDeck = deck;
+  activeCategory = 'all';
+  mode = 'mcq';
+  document.getElementById('deckSelector').style.display = 'none';
+  const shell = document.getElementById('appShell');
+  shell.style.display = 'block';
+
+  const meta = DECK_META[deck];
+  document.getElementById('appEyebrow').textContent = meta.eyebrow.replace(/<[^>]+>/g,'').trim();
+  document.getElementById('appTitle').innerHTML = meta.title;
+  document.getElementById('appSubtitle').textContent = meta.subtitle;
+
+  document.getElementById('progressBar').className = 'progress-bar-fill ' + meta.fill;
+
+  // Cat pills: show for maadaan & all
+  const pillsArea = document.getElementById('catPillsArea');
+  pillsArea.style.display = (deck === 'maadaan' || deck === 'all') ? 'flex' : 'none';
+  if (pillsArea.style.display !== 'none') {
+    pillsArea.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    pillsArea.querySelector('.pallall').classList.add('active');
+  }
+
+  // Mode bar reset
+  document.querySelectorAll('.mode-btn').forEach((b,i) => b.classList.toggle('active', i === 0));
+
+  restart();
+}
+
+function goHome() {
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('deckSelector').style.display = 'block';
+  currentDeck = null;
+}
+
+// ══════════ QUIZ ══════════
+function setCategory(cat, el) {
+  activeCategory = cat;
+  document.querySelectorAll('#catPillsArea .pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  restart();
+}
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach((b,i) => b.classList.toggle('active', ['mcq','typing','flashcard'][i] === m));
+  if (m === 'flashcard') {
+    document.getElementById('quizArea').style.display = 'none';
+    document.getElementById('flashcardArea').style.display = 'block';
+    document.getElementById('resultsScreen').classList.remove('show');
+    initFlashcard();
+  } else {
+    document.getElementById('flashcardArea').style.display = 'none';
+    document.getElementById('quizArea').style.display = 'block';
+    restart();
+  }
+}
+
+function buildQuestions() {
+  const pool = getActivePool();
+  const allPool = getAllPool();
+  const picked = shuffle(pool).slice(0, Math.min(QUIZ_LEN, pool.length));
+  return picked.map(([term, fr, cat]) => {
+    const dir = Math.random() < 0.5 ? 'v2f' : 'f2v';
+    const question = dir === 'v2f' ? term : fr;
+    const answer   = dir === 'v2f' ? fr : term;
+    const others = shuffle(allPool.filter(v => v[0] !== term)).slice(0, 3);
+    const distractors = others.map(v => dir === 'v2f' ? v[1] : v[0]);
+    const choices = shuffle([answer, ...distractors]);
+    return { question, answer, choices, dir, cat };
+  });
+}
+
+function restart() {
+  questions = buildQuestions();
+  currentQ = 0; scoreOk = 0; scoreKo = 0; missed = []; answered = false;
+  document.getElementById('resultsScreen').classList.remove('show');
+  document.getElementById('quizArea').style.display = 'block';
+  document.getElementById('flashcardArea').style.display = 'none';
+  document.getElementById('mainCard').classList.remove('answered');
+  document.getElementById('nextBtn').classList.remove('show');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (currentQ >= questions.length) { showResults(); return; }
+  const q = questions[currentQ];
+  answered = false;
+
+  document.getElementById('mainCard').classList.remove('answered');
+  document.getElementById('progressBar').style.width = (currentQ / questions.length * 100) + '%';
+  document.getElementById('questionCounter').textContent = `Question ${currentQ + 1} / ${questions.length}`;
+  document.getElementById('scoreOk').textContent = scoreOk;
+  document.getElementById('scoreKo').textContent = scoreKo;
+
+  // Cat tag: always show in "all" deck, show in maadaan deck too
+  const tag = document.getElementById('catTag');
+  const showTag = currentDeck === 'all' || currentDeck === 'maadaan';
+  if (showTag && CAT_LABELS[q.cat]) {
+    tag.textContent = CAT_LABELS[q.cat].text;
+    tag.className = 'cat-tag ' + CAT_LABELS[q.cat].cls;
+    tag.style.display = 'inline-flex';
+  } else {
+    tag.style.display = 'none';
+  }
+
+  document.getElementById('qLabel').textContent = q.dir === 'v2f' ? 'Traduis en français' : 'Donne le terme en langue Nêlêmwa';
+  document.getElementById('questionText').textContent = q.question;
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('nextBtn').classList.remove('show');
+
+  if (mode === 'mcq') {
+    document.getElementById('choicesArea').style.display = 'grid';
+    document.getElementById('inputArea').style.display = 'none';
+    const area = document.getElementById('choicesArea');
+    area.innerHTML = '';
+    q.choices.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.textContent = c;
+      btn.onclick = () => selectChoice(btn, c, q.answer);
+      area.appendChild(btn);
+    });
+  } else {
+    document.getElementById('choicesArea').style.display = 'none';
+    document.getElementById('inputArea').style.display = 'flex';
+    const inp = document.getElementById('answerInput');
+    inp.value = ''; inp.className = 'answer-input'; inp.disabled = false;
+    document.getElementById('submitBtn').disabled = false;
+    setTimeout(() => inp.focus(), 50);
+    inp.onkeydown = e => { if (e.key === 'Enter') checkTyped(); };
+  }
+}
+
+function selectChoice(btn, chosen, answer) {
+  if (answered) return;
+  answered = true;
+  document.getElementById('mainCard').classList.add('answered');
+  const correct = normalize(chosen) === normalize(answer);
+  btn.classList.add(correct ? 'correct' : 'wrong');
+  if (!correct) document.querySelectorAll('.choice-btn').forEach(b => { if (normalize(b.textContent) === normalize(answer)) b.classList.add('correct'); });
+  document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+  showFeedback(correct, answer);
+  if (correct) scoreOk++; else { scoreKo++; missed.push(questions[currentQ]); }
+  document.getElementById('scoreOk').textContent = scoreOk;
+  document.getElementById('scoreKo').textContent = scoreKo;
+  document.getElementById('nextBtn').classList.add('show');
+}
+
+function checkTyped() {
+  if (answered) return;
+  const inp = document.getElementById('answerInput');
+  const val = inp.value.trim();
+  if (!val) return;
+  answered = true;
+  document.getElementById('mainCard').classList.add('answered');
+  const answer = questions[currentQ].answer;
+  const correct = normalize(val) === normalize(answer);
+  inp.className = 'answer-input ' + (correct ? 'correct' : 'wrong');
+  inp.disabled = true; document.getElementById('submitBtn').disabled = true;
+  showFeedback(correct, answer);
+  if (correct) scoreOk++; else { scoreKo++; missed.push(questions[currentQ]); }
+  document.getElementById('scoreOk').textContent = scoreOk;
+  document.getElementById('scoreKo').textContent = scoreKo;
+  document.getElementById('nextBtn').classList.add('show');
+}
+
+function showFeedback(correct, answer) {
+  const fb = document.getElementById('feedback');
+  document.getElementById('feedbackIcon').textContent = correct ? '✓' : '✗';
+  document.getElementById('feedbackText').textContent = correct ? 'Exact !' : `Réponse correcte : ${answer}`;
+  fb.className = 'feedback show ' + (correct ? 'ok' : 'ko');
+}
+
+function nextQuestion() {
+  currentQ++;
+  renderQuestion();
+  document.getElementById('nextBtn').classList.remove('show');
+}
+
+function showResults() {
+  document.getElementById('quizArea').style.display = 'none';
+  document.getElementById('resultsScreen').classList.add('show');
+  const pct = Math.round(scoreOk / questions.length * 100);
+  const bs = document.getElementById('bigScore');
+  bs.textContent = `${scoreOk}/${questions.length}`;
+  bs.className = 'big-score ' + (pct >= 90 ? 'excellent' : pct >= 70 ? 'good' : pct >= 50 ? 'ok-s' : 'poor');
+  const msgs = ['Parfait ! Maîtrise totale 🌟', 'Très bien ! 👍', 'Pas mal, continue 💪', 'À retravailler 📚'];
+  document.getElementById('resultLabel').textContent = pct >= 90 ? msgs[0] : pct >= 70 ? msgs[1] : pct >= 50 ? msgs[2] : msgs[3];
+  if (missed.length > 0) {
+    document.getElementById('missedList').style.display = 'block';
+    document.getElementById('missedItems').innerHTML = missed.map(q =>
+      `<div class="missed-item"><span class="missed-term">${q.question}</span><span class="missed-answer">${q.answer}</span></div>`
+    ).join('');
+  } else {
+    document.getElementById('missedList').style.display = 'none';
+  }
+}
+
+// ══════════ FLASHCARD ══════════
+function initFlashcard() {
+  // Build filter buttons
+  const filterArea = document.getElementById('fcFilterArea');
+  filterArea.innerHTML = '';
+  if (currentDeck === 'maadaan' || currentDeck === 'all') {
+    const cats = currentDeck === 'all'
+      ? [['all','Tout'],['days','Jours'],['times','Moments'],['meteo','Météo']]
+      : [['all','Tout'],['days','Jours'],['times','Moments'],['meteo','Météo']];
+    cats.forEach(([cat, label]) => {
+      const btn = document.createElement('button');
+      btn.className = 'fc-pill' + (cat === fcCat ? ' active' : '');
+      btn.textContent = label;
+      btn.onclick = () => { fcCat = cat; document.querySelectorAll('.fc-pill').forEach(b => b.classList.remove('active')); btn.classList.add('active'); buildFcPool(); };
+      filterArea.appendChild(btn);
+    });
+  }
+  fcCat = 'all';
+  buildFcPool();
+}
+
+function buildFcPool() {
+  let pool;
+  if (currentDeck === 'ocean') pool = DATA.ocean;
+  else if (currentDeck === 'maadaan') pool = getMaadaanPool(fcCat);
+  else pool = fcCat === 'all' ? getAllPool() : (fcCat === 'meteo' ? [...DATA.ocean, ...getMaadaanPool('meteo')] : getMaadaanPool(fcCat));
+  fcPool = shuffle(pool);
+  fcIndex = 0;
+  document.getElementById('flashcard').classList.remove('flipped');
+  renderFlashcard();
+}
+
+function renderFlashcard() {
+  if (!fcPool.length) return;
+  const [term, fr, cat] = fcPool[fcIndex];
+  document.getElementById('fcFront').textContent = term;
+  document.getElementById('fcBack').textContent = fr;
+  document.getElementById('fcCounter').textContent = `${fcIndex + 1} / ${fcPool.length}`;
+  const badge = document.getElementById('fcCatBadge');
+  if (CAT_LABELS[cat]) { badge.textContent = CAT_LABELS[cat].text; badge.className = 'fc-cat-badge ' + CAT_LABELS[cat].cls; badge.style.display = ''; }
+  else { badge.style.display = 'none'; }
+  document.getElementById('flashcard').classList.remove('flipped');
+}
+
+function flipCard() { document.getElementById('flashcard').classList.toggle('flipped'); }
+
+function fcNav(dir) {
+  fcIndex = (fcIndex + dir + fcPool.length) % fcPool.length;
+  renderFlashcard();
+}
+</script>
+</body>
+</html>
